@@ -1,0 +1,2165 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+
+\usepackage{graphicx}
+\usepackage{grffile}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{siunitx}
+\usepackage{geometry}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+
+\usepackage{textcomp}
+\usepackage{indentfirst}
+\geometry{margin=2.5cm}
+\setlength{\parindent}{1cm}
+\setcounter{secnumdepth}{0}
+\setlength{\emergencystretch}{3em}
+\hbadness=10000
+\hfuzz=50pt
+\vbadness=10000
+
+\begin{document}
+
+% --------------------------------------------------------
+% CAPA
+% --------------------------------------------------------
+\begin{titlepage}
+    \centering
+    \includegraphics[width=0.8\textwidth]{deti_logo.png}\par
+    \vspace{1cm}
+    {\large Mestrado em Engenharia Eletrónica e Telecomunicações\par}
+    \vspace{0.3cm}
+    {\large Unidade Curricular: Sistemas e Redes de Comunicações Óticas\par}
+    \vspace{2cm}
+    {\LARGE\bfseries Practical Assignment 1\par}
+    \vspace{0.3cm}
+    {\LARGE M-QAM Transmission System
+Optical Networks\par}
+    \vfill
+    \begin{flushleft}
+        \textbf{Autor:}\\
+        103425 Ricardo Ferreira\\[0.5cm]
+        \textbf{Email:}\\
+        ricardofsf@ua.pt\\[0.5cm]
+        \textbf{Professor:}\\
+        Armando Pinto
+    \end{flushleft}
+    \vfill
+    {\large MARÇO 2026\par}
+\end{titlepage}
+
+\noindent\textbf{Nota prévia:} O ficheiro original do relatório tinha cerca de 24\,MB, mas o limite de upload da plataforma era de 5\,MB. Por esse motivo, foi necessário comprimir o PDF para o poder submeter, o que reduziu a qualidade de algumas imagens.
+
+
+
+% --------------------------------------------------------
+\section{Parte 1 --- Transmissor M-QAM}
+% --------------------------------------------------------
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{Imagens/Parte 1/M-QAM transmitter architecture.png}
+    \caption{Arquitetura do transmissor M-QAM.}
+    \label{fig:tx_arch}
+\end{figure}
+
+% ----------------------------------------------------------------
+\subsection*{Alínea 2)}
+% ----------------------------------------------------------------
+
+Começou-se por simular o transmissor M-QAM com \texttt{patternLength}=3 e, de seguida, com \texttt{patternLength}=4, de forma a observar a sequência binária gerada no domínio do tempo. Fig.~\ref{fig:patternlength_time}.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/1/PatternLenght_3.png}
+        \caption{\texttt{patternLength}=3.}
+        \label{fig:pl3_time}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/1/PatternLenght_4.png}
+        \caption{\texttt{patternLength}=4.}
+        \label{fig:pl4_time}
+    \end{subfigure}
+    \caption{Sequência binária PRBS gerada no domínio do tempo para diferentes valores de \texttt{patternLength}.}
+    \label{fig:patternlength_time}
+\end{figure}
+
+Analisando a Fig.~\ref{fig:patternlength_time}, a sequência binária gerada é periódica. Para $R_b=\SI{100}{Gbit/s}$, o período de bit é $T_b = 1/R_b = \SI{10}{ps}$. A sequência PRBS de comprimento $L = 2^N - 1$ tem, portanto, um período de:
+\[
+T_{\text{PRBS}} = L \cdot T_b = (2^N - 1) \cdot T_b.
+\]
+Para $N=3$: $L = 7$, logo $T_{\text{PRBS}} = 7 \times \SI{10}{ps} = \SI{70}{ps}$.\\
+Para $N=4$: $L = 15$, logo $T_{\text{PRBS}} = 15 \times \SI{10}{ps} = \SI{150}{ps}$.
+
+% ----------------------------------------------------------------
+\subsection*{Alínea 3)}
+% ----------------------------------------------------------------
+
+De acordo com o enunciado, uma sequência de comprimento $2^{N}+N-2$ contém todas as combinações possíveis de $N$ bits, excetuando a palavra composta por $N$ zeros consecutivos.
+
+Para $N=3$, tem-se $2^{N}+N-2=2^{3}+3-2=9$ bits, Pela Fig.~\ref{fig:patternlength_time} retirou-se a sequência \texttt{111001011}. Formam-se $9-3+1=7$ palavras de 3 bits, verificando-se a ocorrência de todas as combinações possíveis exceto \texttt{000}.
+
+Para $N=4$, tem-se $2^{N}+N-2=2^{4}+4-2=18$ bits, tendo sido obtida a sequência \texttt{111100010011010111}. Neste caso formam-se $18-4+1=15$ palavras de 4 bits, verificando-se novamente a ocorrência de todas as combinações possíveis exceto \texttt{0000}.
+
+Deste modo, confirmou-se experimentalmente a premissa indicada no enunciado para os dois valores de \texttt{patternLength} considerados.
+
+% ----------------------------------------------------------------
+\subsection*{Alínea 5)}
+% ----------------------------------------------------------------
+
+Com \texttt{constellationCardinality = 4} obteve-se uma constelação 4-QAM (QPSK). Como $M=4$, cada símbolo transporta
+\[
+k = \log_2(M) = \log_2(4) = 2\ \text{bits/símbolo}.
+\]
+Logo, a sequência \texttt{111100010011010111} (18 bits) corresponde a 9 símbolos:
+\[
+\texttt{11,\ 11,\ 00,\ 01,\ 00,\ 11,\ 01,\ 01,\ 11}.
+\]
+Os níveis observados são $I=\pm A$ e $Q=\pm A$, com $A\approx 0.7$. O mapeamento Gray observado (Fig.~\ref{fig:qpsk_constellation}) é:
+\[
+00\rightarrow(-A,+A),\quad 01\rightarrow(-A,-A),\quad 10\rightarrow(+A,+A),\quad 11\rightarrow(+A,-A),
+\]
+ou seja, o símbolo é $s=I+jQ$, sendo o 1.º bit o sinal de $I$ e o 2.º bit o sinal de $Q$. O código Gray é verificado pelo facto de símbolos adjacentes na constelação diferirem em apenas 1 bit, minimizando a taxa de erro de bit.
+
+Também é possível observar que não há o símbolo "10", o que se deve ao facto de o \texttt{patternLength} ser baixo, resultando numa sequência curta que não inclui todas as combinações de bits. Com um \texttt{patternLength} mais elevado, seria possível observar os 4 símbolos da constelação.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/5/Imagem3.png}
+        \caption{Constelação de referência QPSK ($M=4$) com mapeamento Gray.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/5/Imagem4.png}
+        \caption{Constelação observada à saída do encoder.}
+    \end{subfigure}
+    \caption{Constelação QPSK ($M=4$): referência e sinal simulado.}
+    \label{fig:qpsk_constellation}
+\end{figure}
+
+% ----------------------------------------------------------------
+\subsection*{Alínea 6)}
+% ----------------------------------------------------------------
+ 
+Para gerar um sinal QPSK a 100~Gbit/s definiu-se \texttt{bitRate = 100E9} e \texttt{constellationCardinality = 4} no ficheiro \texttt{input\_parameters.txt}. Com $M=4$ e $k=2$~bits/símbolo, o \textit{baud rate} resulta em:
+\[
+R_s = \frac{R_b}{k} = \frac{100}{2} = 50\ \text{GBaud},
+\]
+ou seja, o período de símbolo é $T_s = 1/R_s = \SI{20}{ps}$.
+ 
+% ----------------------------------------------------------------
+\subsection*{Alínea 7)}
+% ----------------------------------------------------------------
+ 
+Para analisar o sinal à saída do bloco \textit{DiscreteToContinuousTime}, aumentou-se o \texttt{patternLength} para 20, valor suficientemente alto para que a sequência PRBS seja aleatória e o espectro seja mais nítido. As Figs.~\ref{fig:d2ct_pl20} e~\ref{fig:d2ct_pl4} mostram os sinais obtidos para \texttt{patternLength}=20 e \texttt{patternLength}=4, respetivamente.
+ 
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/7/PatternLenght_20/Imagem5.png}
+        \caption{Domínio do tempo (S3/S4).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/7/PatternLenght_20/Imagem6.png}
+        \caption{Espectro (S3/S4).}
+    \end{subfigure}
+    \caption{Sinais à saída do \textit{DiscreteToContinuousTime} para \texttt{patternLength}=20.}
+    \label{fig:d2ct_pl20}
+\end{figure}
+ 
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/7/PatternLenght_4/Imagem8.png}
+        \caption{Domínio do tempo (S3/S4).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/7/PatternLenght_4/Imagem9.png}
+        \caption{Espectro (S3/S4).}
+    \end{subfigure}
+    \caption{Sinais à saída do \textit{DiscreteToContinuousTime} para \texttt{patternLength}=4.}
+    \label{fig:d2ct_pl4}
+\end{figure}
+ 
+À saída do \textit{DiscreteToContinuousTime}, os sinais $I$ e $Q$ correspondem
+a uma sequência de pulsos retangulares de duração $T_s$. A transformada de
+Fourier de um pulso retangular unitário de duração $T_s$ é uma função
+$\mathrm{sinc}$:
+\begin{equation}
+    P(f) = T_s \, \mathrm{sinc}(f T_s) = T_s \,
+    \frac{\sin(\pi f T_s)}{\pi f T_s}.
+\end{equation}
+O primeiro nulo ocorre quando $f T_s = 1$, ou seja, em
+\begin{equation}
+    f_{\mathrm{null}} = \frac{1}{T_s} = R_s.
+\end{equation}
+Para $R_b = \SI{100}{Gbit/s}$ com modulação QPSK ($k=2$~bit/símbolo),
+o baud rate é $R_s = R_b/k = \SI{50}{GBaud}$, pelo que a largura de banda
+ao primeiro nulo é analiticamente:
+\begin{equation}
+    B_{\mathrm{null}} = R_s = \SI{50}{GHz} \quad \text{(one-sided)}.
+\end{equation}
+Este resultado é confirmado pela simulação: analisando o espetro obtido com
+\texttt{patternLength}=20, o primeiro nulo encontra-se em
+$f \approx \SI{50}{GHz}$, em excelente acordo com a previsão teórica.
+Para transmitir este sinal diretamente num canal analógico seria, portanto,
+necessária uma largura de banda mínima de \SI{50}{GHz}, o que é impraticável
+na maioria dos sistemas WDM reais --- daí a necessidade do \textit{Pulse Shaper}.
+
+O \texttt{patternLength} não altera a forma do pulso nem a envolvente espetral,
+apenas a periodicidade da sequência. Com \texttt{patternLength}=4 a sequência
+repete-se rapidamente e o espetro apresenta riscas discretas bem espaçadas
+(espetro mais ``espetado''). Com \texttt{patternLength}=20 a repetição é muito
+menos frequente e o espetro fica mais contínuo e denso, sendo mais
+representativo de um sinal de dados aleatório e mais adequado para estimar
+a ocupação espectral real do sistema.
+ 
+% ----------------------------------------------------------------
+\subsection*{Alínea 8)}
+% ----------------------------------------------------------------
+ 
+Comparou-se o sinal antes e depois do \textit{Pulse Shaper}, no domínio do tempo e da frequência (Fig.~\ref{fig:al8_ps}). O efeito do filtro é bem visível: à entrada (S3/S4) as transições entre níveis são bruscas, enquanto à saída (S5/S6) o sinal é visivelmente mais suave. No espectro, esta suavização reflete-se numa redução da energia nas componentes de alta frequência, ou seja, numa menor largura de banda ocupada.
+ 
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/7/PatternLenght_20/Imagem7.png}
+        \caption{Entrada e saída do \textit{Pulse Shaper}, \texttt{patternLength}=20.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/7/PatternLenght_4/Imagem10.png}
+        \caption{Entrada e saída do \textit{Pulse Shaper}, \texttt{patternLength}=4.}
+    \end{subfigure}
+    \caption{Sinais à entrada (S3/S4) e saída (S5/S6) do \textit{Pulse Shaper} no domínio do tempo e frequência.}
+    \label{fig:al8_ps}
+\end{figure}
+ 
+
+% ----------------------------------------------------------------
+\subsection*{Alínea 9)}
+% ----------------------------------------------------------------
+
+Avaliou-se o impacto do tipo de \textit{pulse shaper} alterando o parâmetro \texttt{txPulse\-Shaper\-Type} para: (i)~\texttt{NoFilter}, (ii)~\texttt{RaisedCosine}, (iii)~\texttt{RootRaisedCosine} e (iv)~\texttt{Gaussian}, mantendo \texttt{bitRate}=100~Gbit/s, \texttt{constellation\-Cardinality}=4 e \texttt{patternLength}=20.
+
+A ISI foi avaliada pelo diagrama de olho do sinal \texttt{S5\_PulseShaper\_Out\_1.sgn}: quanto maior a abertura do olho no instante de decisão, menor a ISI. A largura de banda foi estimada no espectro ao nível de $-30$~dB relativamente ao pico ($B_{-30}$, \textit{one-sided}).
+
+\paragraph{(i) NoFilter}
+
+Sem qualquer filtragem, o sinal mantém as transições abruptas
+entre símbolos e o espetro espalha-se por frequências muito
+elevadas (Fig.~\ref{fig:nofilter}), sem qualquer rolloff
+visível até 400~GHz — o que torna impossível estimar um
+$B_{-30}$ dentro do intervalo analisado. O diagrama de olho
+está aberto no instante central, mas como não há limitação
+espectral este caso é inviável num sistema WDM real.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/9/NoFilter/tempo.png}
+        \caption{Domínio do tempo.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/9/NoFilter/espetro.png}
+        \caption{Espetro.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/9/NoFilter/olho.png}
+        \caption{Diagrama de olho.}
+    \end{subfigure}
+    \caption{\texttt{NoFilter}: sinal à saída do \textit{Pulse Shaper}.}
+    \label{fig:nofilter}
+\end{figure}
+
+\paragraph{(ii) RaisedCosine}
+
+O filtro \textit{Raised Cosine} satisfaz o critério de Nyquist,
+garantindo zero ISI nos instantes de amostragem. Como se pode
+ver na Fig.~\ref{fig:rc}, o diagrama de olho está bem aberto
+e a largura de banda é controlada pelo \textit{roll-off}
+$F$, tendo-se medido $B_{-30} \approx 29.3$~GHz
+(Fig.~\ref{fig:rc}b).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 1/9/RaisedCosine/tempo.png}
+        \caption{Domínio do tempo.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 1/9/RaisedCosine/espetro2.png}
+        \caption{Espetro ($B_{-30} \approx 29.3$~GHz).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 1/9/RaisedCosine/olho.png}
+        \caption{Diagrama de olho.}
+    \end{subfigure}
+    \caption{\texttt{RaisedCosine}: sinal à saída do
+      \textit{Pulse Shaper}.}
+    \label{fig:rc}
+\end{figure}
+
+\paragraph{(iii) RootRaisedCosine}
+
+O \textit{Root Raised Cosine} é pensado para ser usado aos 
+pares: um no transmissor e outro no recetor, de modo a que 
+a cascata dos dois forme um \textit{Raised Cosine} completo 
+e se obtenha zero ISI no sistema global. Visto apenas à saída 
+do transmissor (Fig.~\ref{fig:rrc}), o sinal no domínio do 
+tempo apresenta oscilações visíveis — consequência de o filtro 
+Nyquist ainda estar ``a metade''. O diagrama de olho confirma 
+alguma ISI residual, embora o olho esteja aberto. 
+A largura de banda medida foi $B_{-30} \approx 32.9$~GHz.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 1/9/RootRaisedCosine/tempo.png}
+        \caption{Domínio do tempo.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 1/9/RootRaisedCosine/espetro2.png}
+        \caption{Espetro ($B_{-30} \approx 32.9$~GHz).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 1/9/RootRaisedCosine/olho.png}
+        \caption{Diagrama de olho.}
+    \end{subfigure}
+    \caption{\texttt{RootRaisedCosine}: sinal à saída do 
+      \textit{Pulse Shaper}.}
+    \label{fig:rrc}
+\end{figure}
+
+\paragraph{(iv) Gaussian}
+
+O filtro Gaussiano tem a menor largura de banda das 
+frequências mais baixas, mas a sua cauda espectral 
+estende-se muito mais do que nos filtros RC e RRC.
+Com $P_{\max} = -19.9$~dB, o nível de referência para 
+o $B_{-30}$ é $-49.9$~dB, tendo-se medido 
+$B_{-30} \approx 74.4$~GHz (Fig.~\ref{fig:gauss}b). 
+Este valor é superior ao RC ($\approx 29.3$~GHz) e ao 
+RRC ($\approx 32.9$~GHz), ao contrário do que seria 
+de esperar intuitivamente. Além disso, o filtro Gaussiano 
+não satisfaz o critério de Nyquist, introduzindo ISI 
+bem visível no diagrama de olho (Fig.~\ref{fig:gauss}c).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 1/9/Gaussian/tempo.png}
+        \caption{Domínio do tempo.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 1/9/Gaussian/espetroV2_2.png}
+        \caption{Espetro ($B_{-30} \approx 74.4$~GHz).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 1/9/Gaussian/olho.png}
+        \caption{Diagrama de olho.}
+    \end{subfigure}
+    \caption{\texttt{Gaussian}: sinal à saída do 
+      \textit{Pulse Shaper}.}
+    \label{fig:gauss}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Impacto do tipo de \textit{pulse shaping} na ISI e na largura de banda a $-30$~dB (\textit{one-sided}).}
+\label{tab:ps_isi_bw}
+\begin{tabular}{p{3.5cm}p{4.5cm}p{2cm}p{4cm}}
+\toprule
+\texttt{txPulseShaperType} & ISI & $B_{-30}$ (GHz) & Olho \\
+\midrule
+NoFilter         & Não nula          & $> 400$ (não estimável) & Aberto, espetro muito largo \\
+RaisedCosine     & Nula (Nyquist) & $\approx 29.3$ & Bem aberto \\
+RootRaisedCosine & Nula  & $\approx 32.9$ & Aberto  \\
+Gaussian         & Moderada (não-Nyquist) & $\approx 74.4$ & Parcialmente aberto \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ----------------------------------------------------------------
+\subsection*{Alínea 10)}
+% ----------------------------------------------------------------
+
+Pretende-se transmitir o sinal num sistema WDM com espaçamento $\Delta f=\SI{100}{GHz}$ e \textit{guard band} $G>\SI{40}{GHz}$. A banda máxima por canal é:
+\[
+B_{\text{canal}} \le \Delta f - G = 100 - 40 = \SI{60}{GHz}
+\quad \Rightarrow \quad
+B_{\text{one-sided}} \le \SI{30}{GHz}.
+\]
+
+Escolheu-se \texttt{txPulseShaperType=RaisedCosine} para garantir zero ISI. Com QPSK ($k=2$) e $R_b=\SI{100}{Gbit/s}$:
+\[
+R_s = \frac{R_b}{k} = \SI{50}{GBaud}, \qquad
+B \approx \frac{R_s}{2}(1+\alpha) = 25(1+\alpha)\ \text{GHz}.
+\]
+Para $B \le \SI{30}{GHz}$:
+\[
+25(1+\alpha) \le 30 \Rightarrow \alpha \le 0.2.
+\]
+Escolheu-se $\alpha = 0.05$ para garantir margem no requisito espetral. O instante ótimo de amostragem foi determinado ajustando \texttt{initialDelayClockRecovery\_ps=400}, obtendo-se BER\,=\,0.
+
+Do espectro mediu-se $B_{-30,\text{one-sided}} \approx \SI{26.9}{GHz}$, logo:
+\[
+B_{-30,\text{two-sided}} \approx \SI{53.8}{GHz}, \qquad G = 100 - 53.8 = \SI{46.2}{GHz} > \SI{40}{GHz}. \checkmark
+\]
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/10/Imagem31.png}
+        \caption{Diagrama de olho (zero ISI confirmada).}
+        \label{fig:al10_eye}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/10/Imagem32.png}
+        \caption{Medição de $P_{\max}$.}
+        \label{fig:al10_pmax}
+    \end{subfigure}
+    \vspace{0.6em}
+    \begin{subfigure}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 1/10/Imagem33.png}
+        \caption{Medição de $B_{-30}$ (\textit{one-sided}).}
+        \label{fig:al10_b30}
+    \end{subfigure}
+    \caption{Dimensionamento do \textit{pulse shaper}: zero ISI e verificação do \textit{guard band}.}
+    \label{fig:al10_results}
+\end{figure}
+
+\textbf{Configuração final:}
+\begin{itemize}
+    \item \texttt{txPulseShaperType = RaisedCosine}
+    \item \texttt{raisedCosineRollOffFactor = 0.05}
+    \item \texttt{initialDelayClockRecovery\_ps = 400}
+\end{itemize}
+
+% ================================================================
+\section{Parte 2 --- Recetor M-QAM}
+% ================================================================
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\linewidth]{Imagens/Parte 2/M-QAM receiver architecture.png}
+    \caption{Arquitetura do recetor M-QAM.}
+    \label{fig:rx_arch}
+\end{figure}
+
+% ----------------------------------------------------------------
+\subsection*{Alínea 4) --- Descrição Funcional dos Blocos 
+do Recetor}
+% ----------------------------------------------------------------
+
+Para esta análise, o sistema foi configurado com o canal 
+ótico ativo (\texttt{opticalCommunication\-Channel\-SkipBlock
+=false}).
+
+\subsubsection*{Optical Hybrid}
+
+O \textit{Optical Hybrid} é o primeiro bloco do Optical Receiver. Mistura o sinal ótico recebido com o oscilador 
+local (LO), produzindo quatro saídas com desfasamentos de 
+$0^{\circ}$, $90^{\circ}$, $180^{\circ}$ e $270^{\circ}$, 
+o que permite separar as componentes $I$ e $Q$ do sinal 
+modulado. Sem este bloco, a deteção coerente de sinais 
+M-QAM seria impossível.
+
+\subsubsection*{Differential Photoreceiver}
+
+O \textit{Differential Photoreceiver} converte o sinal 
+ótico em elétrico. Existem dois, um para $I$ (\texttt{S6}) 
+e outro para $Q$ (\texttt{S7}).
+
+Como se observa nas duas figuras seguintes, o sinal 
+\texttt{S6} e \texttt{S7} apresentam um aspeto muito ruidoso no domínio do 
+tempo e um espetro em que não dá para tirar nenhuma conclusão. O diagrama de olho está 
+completamente fechado, o que é esperado neste ponto, o 
+sinal ainda não foi filtrado e contém muito ruído do oscilador.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s6_tempo.png}
+        \caption{Domínio do tempo --- S6 ($I$).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s6_espectro.png}
+        \caption{Espetro --- S6 ($I$).}
+    \end{subfigure}
+    \vspace{0.5em}
+    \begin{subfigure}[t]{0.60\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s6_olho.png}
+        \caption{Diagrama de olho --- S6 ($I$) 
+          (completamente fechado).}
+    \end{subfigure}
+    \caption{Sinal à saída do \textit{Differential 
+      Photoreceiver} --- componente $I$ (\texttt{S6}).}
+    \label{fig:s6_photoreceiver}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s7_tempo.png}
+        \caption{Domínio do tempo --- S7 ($Q$).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s7_espectro.png}
+        \caption{Espetro --- S7 ($Q$).}
+    \end{subfigure}
+    \vspace{0.5em}
+    \begin{subfigure}[t]{0.60\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s7_olho.png}
+        \caption{Diagrama de olho --- S7 ($Q$).}
+    \end{subfigure}
+    \caption{Sinal à saída do \textit{Differential 
+      Photoreceiver} --- componente $Q$ (\texttt{S7}).}
+    \label{fig:s7_photoreceiver}
+\end{figure}
+
+\subsubsection*{Receiver Equalizer}
+
+O \textit{Receiver Equalizer} compensa distorções lineares 
+do canal. Aqui o seu impacto é 
+praticamente nulo. Como se pode confirmar nas 
+Figs.~\ref{fig:s6_s8} e~\ref{fig:s7_s9}, os sinais à 
+entrada (S6, S7) e à saída (S8, S9) do equalizador são 
+praticamente iguais, tanto no domínio do tempo 
+como no espectro.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]
+      {Imagens/Parte 2/4/S6vsS8.png}
+    \caption{Comparação entre S6 (entrada) e S8 (saída) 
+      do \textit{Receiver Equalizer} ($I$).}
+    \label{fig:s6_s8}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]
+      {Imagens/Parte 2/4/S7vsS9.png}
+    \caption{Comparação entre S7 (entrada) e S9 (saída) 
+      do \textit{Receiver Equalizer} ($Q$).}
+    \label{fig:s7_s9}
+\end{figure}
+
+\subsubsection*{Receiver Filter}
+
+O \textit{Receiver Filter} é um filtro passa-baixo
+que elimina ruído, em conjunto com o filtro 
+do transmissor, reduz a ISI. A melhoria é bem visível 
+comparando os diagramas de olho de \texttt{S6} com os de
+\texttt{S10} e \texttt{S11} (Fig.~\ref{fig:s10_filter}): após o filtro, 
+o olho abre-se significativamente, confirmando a 
+melhoria da qualidade.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s10_tempo.png}
+        \caption{Domínio do tempo --- S10 ($I$).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s10_espectro.png}
+        \caption{Espetro --- S10 ($I$).}
+    \end{subfigure}
+    \vspace{0.5em}
+    \begin{subfigure}[t]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s10_olho.png}
+        \caption{Diagrama de olho --- S10 ($I$).}
+    \end{subfigure}
+    \caption{Sinal à saída do \textit{Receiver Filter} 
+      --- componente $I$ (\texttt{S10}).}
+    \label{fig:s10_filter}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s11_tempo.png}
+        \caption{Domínio do tempo --- S11 ($Q$).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s11_espectro.png}
+        \caption{Espetro --- S11 ($Q$).}
+    \end{subfigure}
+    \vspace{0.5em}
+    \begin{subfigure}[t]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s11_olho.png}
+        \caption{Diagrama de olho --- S11 ($Q$).}
+    \end{subfigure}
+    \caption{Sinal à saída do \textit{Receiver Filter} 
+      --- componente $Q$ (\texttt{S11}).}
+    \label{fig:s11_filter}
+\end{figure}
+
+\subsubsection*{Fork}
+
+O \textit{Fork} divide o sinal filtrado em dois caminhos: 
+um para o \textit{Clock Recovery} e outro para o 
+\textit{Sampler}. Não introduz qualquer processamento 
+no sinal.
+
+\subsubsection*{Clock Recovery}
+
+O \textit{Clock Recovery} extrai a informação de 
+temporização do sinal recebido e gera um sinal de relógio 
+sincronizado com o transmissor. Na Fig.~\ref{fig:s16_clock} 
+observa-se que o bloco precisa de um período de convergência 
+(até ~0.8~ns) antes de começar a gerar os pulsos de relógio 
+regularmente --- este comportamento é típico dos algoritmos 
+de recuperação de relógio.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s16_tempo.png}
+        \caption{Domínio do tempo --- S16 
+          (convergência visível).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s16_espectro.png}
+        \caption{Espetro --- S16.}
+    \end{subfigure}
+    \caption{Sinal de relógio recuperado pelo 
+      \textit{Clock Recovery} (\texttt{S16}).}
+    \label{fig:s16_clock}
+\end{figure}
+
+\subsubsection*{Sampler}
+
+O \textit{Sampler} converte o sinal contínuo em discreto, 
+amostrando no instante indicado pelo \textit{Clock Recovery}. 
+A constelação recebida (Fig.~\ref{fig:s18_s19_sampler}) 
+mostra os 4 pontos do QPSK, mas com dispersão considerável 
+pois temos um BER$\approx 0.5$ devido ao atraso do 
+\textit{Clock Recovery} ainda não estar otimizado.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s18_tempo.png}
+        \caption{Domínio do tempo --- S18 ($I$).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s19_tempo.png}
+        \caption{Domínio do tempo --- S19 ($Q$).}
+    \end{subfigure}
+    \end{figure}
+    \begin{figure}[H]
+    \vspace{0.5em}
+    \begin{subfigure}[t]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s18_19_constelacao.png}
+        \caption{Constelação recebida (S18 e S19).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s18_19_scatterPlot.png}
+        \caption{\textit{Scatter plot}.}
+    \end{subfigure}
+    \caption{Sinais à saída do \textit{Sampler} e 
+      constelação recebida.}
+    \label{fig:s18_s19_sampler}
+\end{figure}
+
+\subsubsection*{MQAM Decoder}
+
+O \textit{MQAM Decoder} mapeia cada par de amostras $(I,Q)$ 
+no símbolo da constelação mais próximo e converte-o em bits. 
+A Fig.~\ref{fig:decoder} mostra o sinal binário recuperado.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s6_MQAMReceiver_tempo.png}
+        \caption{Sinal binário recuperado.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+          {Imagens/Parte 2/4/s6_MQAMReceiver_espetro.png}
+        \caption{Espetro do sinal binário.}
+    \end{subfigure}
+    \caption{Sinal à saída do \textit{MQAM Decoder} 
+      (\texttt{S6\_MQAMReceiver\_Out}).}
+    \label{fig:decoder}
+\end{figure}
+
+O BER estimado nesta configuração foi:
+\begin{verbatim}
+BER= 5.06e-01
+Upper Bound (95%) = 5.37e-01  
+Lower Bound (95%) = 4.73e-01
+Number of received bits = 940  |  Number of errors = 476
+\end{verbatim}
+O BER de 0.5 indica que o recetor está a decidir 
+aleatoriamente --- o atraso do \textit{Clock Recovery} 
+ainda não está otimizado, sendo corrigido nas alíneas 
+seguintes.
+
+% ----------------------------------------------------------------
+\subsection*{Alínea 5) --- Configuração Back-to-Back}
+% ----------------------------------------------------------------
+
+Para isolar o comportamento do recetor sem a influência do canal ótico, configurou-se o sistema em modo \textit{back-to-back} colocando \texttt{opticalCommunication\-Channel\-SkipBlock=true}. Nesta configuração, o transmissor é ligado diretamente ao recetor, permitindo analisar o efeito das combinações de filtros e do ruído sem interferência da fibra ou dos amplificadores.
+
+% ----------------------------------------------------------------
+\subsection*{Alínea 6)}
+% ----------------------------------------------------------------
+
+Testaram-se algumas combinações relevantes de filtros no 
+transmissor (\texttt{txPulse\-Shaper\-Type}) e no recetor 
+(\texttt{rxReceiver\-Electrical\-Filter\-Impulse\-Response\-Type}), 
+com ruído do TIA desativado 
+(\texttt{rxTiAmplifier\-Input\-Noise\-Power\-Spectral\-Density=0}), 
+em modo \textit{back-to-back}. O objetivo é identificar a 
+combinação com zero ISI e largura de banda mais próxima do 
+limite de Nyquist ($B_{\text{Nyquist}} = R_s/2 = \SI{25}{GHz}$).
+
+
+\subsection{Combinação: NoFilter (Tx) + NoFilter (Rx)}
+
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/NoFilter_NoFilter/olho.png}
+        \caption{O olho está praticamente fechado, o que representa um mau resultado, pois indica forte interferência intersimbólica (ISI).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/NoFilter_NoFilter/espectro.png}
+        \caption{O espetro mostra que não está em frequência, sendo por isso também um mau resultado em termos de largura de banda.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{NoFilter} no transmissor e \texttt{NoFilter} no recetor.}
+    \label{fig:nofilter_nofilter}
+\end{figure}
+
+
+
+\subsection{Combinação: NoFilter (Tx) + Gaussian (Rx)}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/NoFilter_Gaussian/image.png}
+        \caption{O olho está totalmente fechado, o que representa um mau resultado, pois a filtragem Gaussiana introduziu demasiada interferência intersimbólica (ISI).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/NoFilter_Gaussian/espectro.png}
+        \caption{O espetro apresenta uma largura de banda mais limitada devido ao filtro, mas continua a ser um mau resultado por não respeitar o limite de Nyquist.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{NoFilter} no transmissor e \texttt{Gaussian} no recetor.}
+    \label{fig:nofilter_gaussian}
+\end{figure}
+
+\subsection{Combinação: NoFilter (Tx) + RaisedCosine (Rx)}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/NoFilter_RaisedCosine/olho.png}
+        \caption{O diagrama de olho apresenta-se bem aberto, o que é um bom resultado, indicando que o filtro de receção conseguiu mitigar bastante parte da interferência intersimbólica (ISI).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/NoFilter_RaisedCosine/espectro.png}
+        \caption{O espetro está mais bem limitado em frequência, o que representa um bom resultado em termos de largura de banda, próxima do limite de Nyquist ($\approx \SI{25}{GHz}$).}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{NoFilter} no transmissor e \texttt{RaisedCosine} no recetor.}
+    \label{fig:nofilter_raisedcosine}
+\end{figure}
+
+\subsection{Combinação: NoFilter (Tx) + RootRaisedCosine (Rx)}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/NoFilter_RootRaisedCosine/olho.png}
+        \caption{O olho apresenta-se aberto, o que é um bom resultado, embora ainda contenha alguma interferência por falta de filtragem no transmissor.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/NoFilter_RootRaisedCosine/espectro.png}
+        \caption{O espetro apresenta um bom resultado, estando a largura de banda limitada e próxima do valor de Nyquist desejado.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{NoFilter} no transmissor e \texttt{RootRaisedCosine} no recetor.}
+    \label{fig:nofilter_rootraisedcosine}
+\end{figure}
+
+\subsection{Combinação: Gaussian (Tx) + Gaussian (Rx)}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/Gaussian_Gaussian/olho.png}
+        \caption{O diagrama de olho continua fechado, com muito ISI.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/Gaussian_Gaussian/espectro.png}
+        \caption{O espetro está bem limitado em frequência, o que representa um bom resultado em termos de largura de banda.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{Gaussian} no transmissor e \texttt{Gaussian} no recetor.}
+    \label{fig:gaussian_gaussian}
+\end{figure}
+
+\subsection{Combinação: Gaussian (Tx) + Raised Cosine (Rx)}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/Gaussian_RaisedCosine/olho.png}
+        \caption{O olho está parcialmente aberto, o que representa um resultado mediano, pois ainda não temos ISI nula.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/Gaussian_RaisedCosine/espectro.png}
+        \caption{O espetro está bem limitado em frequência, o que representa um bom resultado em termos de largura de banda.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{Gaussian} no transmissor e \texttt{RaisedCosine} no recetor.}
+    \label{fig:gaussian_rc}
+\end{figure}
+
+\subsection{Combinação: Gaussian (Tx) + RootRaisedCosine (Rx)}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/Gaussian_RootRaisedCosine/olho.png}
+        \caption{O olho está parcialmente aberto, o que representa um resultado mediano, pois ainda não temos ISI nula.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/Gaussian_RootRaisedCosine/espectro.png}
+        \caption{O espetro está bem limitado em frequência, o que representa um bom resultado em termos de largura de banda.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{Gaussian} no transmissor e \texttt{RootRaisedCosine} no recetor.}
+    \label{fig:gaussian_rrc}
+\end{figure}
+
+\subsection{Combinação: RaisedCosine (Tx) + RaisedCosine (Rx)}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/RaisedCosine_RaisedCosine/olho.png}
+        \caption{O diagrama de olho apresenta uma abertura visível, o que representa um resultado razoável, embora ainda não seja o ideal devido à presença de alguma ISI.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/RaisedCosine_RaisedCosine/espectro.png}
+        \caption{O espetro está bem limitado em frequência, o que representa um bom resultado em termos de largura de banda.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{RaisedCosine} no transmissor e \texttt{RaisedCosine} no recetor.}
+    \label{fig:raisedcosine_raisedcosine}
+\end{figure}
+
+\subsection{Combinação: RaisedCosine (Tx) + RootRaisedCosine (Rx)}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/RaisedCosine_RootRaisedCosine/olho.png}
+        \caption{O olho apresenta-se aberto, o que é um bom resultado, embora a espessura das linhas indique que a combinação não é a ideal para garantir ISI nulo.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/RaisedCosine_RootRaisedCosine/espectro.png}
+        \caption{O espetro apresenta um bom resultado, com a largura de banda bem limitada e próxima do limite de Nyquist de \SI{25}{GHz}.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{RaisedCosine} no transmissor e \texttt{RootRaisedCosine} no recetor.}
+    \label{fig:raisedcosine_rootraisedcosine}
+\end{figure}
+
+\subsection{Combinação: RootRaisedCosine (Tx) + RootRaisedCosine (Rx)}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/RootRaisedCosine_RootRaisedCosine/olho.png}
+        \caption{Olho perfeitamente aberto e sem interferência intersimbólica (ISI).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/6/RootRaisedCosine_RootRaisedCosine/espectro.png}
+        \caption{Largura de banda confinada e muito próxima do limite de Nyquist.}
+    \end{subfigure}
+    \caption{Resultados ideais para a combinação \texttt{RootRaisedCosine} no transmissor e no recetor.}
+    \label{fig:rrc_rrc}
+\end{figure}
+
+A melhor combinação foi \texttt{RootRaisedCosine + RootRaisedCosine}, pois foi a que apresentou o diagrama de olho mais aberto, indicando interferência intersimbólica praticamente nula, ao mesmo tempo que manteve o espetro bem limitado em frequência, ficando assim mais próxima do critério de Nyquist como pedido no enunciado.
+
+% ----------------------------------------------------------------
+\subsection*{Alínea 7) --- Adição de Ruído}
+% ----------------------------------------------------------------
+
+Ativou-se o ruído no amplificador de transimpedância configurando
+\texttt{rxTiAmplifierInput\-NoisePower\-Spectral\-Density=5E-13~A/Hz}, aumentando a dispersão dos pontos da constelação e consequentemente o BER.
+
+% ----------------------------------------------------------------
+\subsection*{Alínea 8)}
+% ----------------------------------------------------------------
+
+Repetiu-se a análise da alínea 6 com ruído ativo
+(\texttt{rxTiAmplifierInput\-NoisePower\-Spectral\-Density=5E-13}), visando identificar a combinação que maximiza a abertura do diagrama de olho.
+
+\subsection{Combinação: NoFilter (Tx) + NoFilter (Rx) com ruído no TIA}
+
+\begin{figure}[H]s
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/NoFilter_NoFilter/olho.png}
+        \caption{O diagrama de olho encontra-se totalmente fechado e muito disperso, o que representa um resultado muito mau, com forte ISI e degradação adicional causada pelo ruído.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/NoFilter_NoFilter/espetro.png}
+        \caption{O espetro continua sem estar limitado, sendo por isso também um mau resultado em termos de largura de banda e qualidade do sinal.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{NoFilter} no transmissor e \texttt{NoFilter} no recetor, com ruído no amplificador de transimpedância.}
+    \label{fig:nofilter_nofilter_ruido}
+\end{figure}
+
+\subsection{Combinação: NoFilter (Tx) + Gaussian (Rx) com Ruído}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/NoFilter_Gaussian/olho.png}
+        \caption{O olho encontra-se totalmente fechado, o que representa um mau resultado, pois a filtragem Gaussiana no recetor não consegue mitigar o ruído e a interferência introduzidos.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/NoFilter_Gaussian/espectro.png}
+        \caption{O espetro apresenta uma largura de banda mais limitada pelo filtro, mas continua a ser um mau resultado devido à elevada degradação causada pelo ruído.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{NoFilter} no transmissor e \texttt{Gaussian} no recetor sob influência de ruído do TIA.}
+    \label{fig:nofilter_gaussian_ruido}
+\end{figure}
+
+\subsection{Combinação: NoFilter (Tx) + RaisedCosine (Rx) com ruído no TIA}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/NoFilter_RaisedCosine/olho.png}
+        \caption{O diagrama de olho fechado, com muita ISI}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/NoFilter_RaisedCosine/espectro.png}
+        \caption{O espetro apresenta uma largura de banda mais limitada pelo filtro, mas continua a ser um mau resultado devido à elevada degradação causada pelo ruído.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{NoFilter} no transmissor e \texttt{RaisedCosine} no recetor, com ruído no amplificador de transimpedância.}
+    \label{fig:nofilter_raisedcosine_ruido}
+\end{figure}
+
+\subsection{Combinação: NoFilter (Tx) + RootRaisedCosine (Rx) com ruído no TIA}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/NoFilter_RootRaisedCosine/olho.png}
+        \caption{O diagrama de olho fechado, com muita ISI}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/NoFilter_RootRaisedCosine/espectro.png}
+        \caption{O espetro apresenta-se mais bem limitado em frequência, o que representa um bom resultado em termos de largura de banda, apesar do ruído introduzido.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{NoFilter} no transmissor e \texttt{RootRaisedCosine} no recetor, com ruído no amplificador de transimpedância.}
+    \label{fig:nofilter_rootraisedcosine_ruido}
+\end{figure}
+
+\subsection{Combinação: Gaussian (Tx) + Gaussian (Rx) com ruído no TIA}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/Gaussian_Gaussian/olho.png}
+        \caption{O diagrama de olho fechado, com muita ISI}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/Gaussian_Gaussian/espectro.png}
+        \caption{O espetro está bem limitado em frequência, o que representa um bom resultado em termos de largura de banda.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{Gaussian} no transmissor e \texttt{Gaussian} no recetor, com ruído no amplificador de transimpedância.}
+    \label{fig:gaussian_gaussian_ruido}
+\end{figure}
+
+\subsection{Combinação: Gaussian (Tx) + RaisedCosine (Rx) com ruído no TIA}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/Gaussian_RaisedCosine/olho.png}
+        \caption{O diagrama de olho apresenta uma pequena abertura, o que representa um resultado razoável, embora o ruído introduza alguma dispersão adicional.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/Gaussian_RaisedCosine/esptro.png}
+        \caption{O espetro está bem limitado em frequência, o que representa um bom resultado em termos de largura de banda, mas ainda com um sinal muito "sujo".}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{Gaussian} no transmissor e \texttt{RaisedCosine} no recetor, com ruído no amplificador de transimpedância.}
+    \label{fig:gaussian_raisedcosine_ruido}
+\end{figure}
+
+\subsection{Combinação: Gaussian (Tx) + RootRaisedCosine (Rx) com ruído no TIA}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/Gaussian_RootRaisedCosine/olho.png}
+        \caption{O diagrama de olho apresenta alguma abertura, o que representa um resultado razoável, apesar da degradação provocada pelo ruído.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/Gaussian_RootRaisedCosine/espectro.png}
+        \caption{O espetro mantém-se bem limitado em frequência, o que representa um bom resultado em termos de largura de banda, mas ainda com muito SNR.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{Gaussian} no transmissor e \texttt{RootRaisedCosine} no recetor, com ruído no amplificador de transimpedância.}
+    \label{fig:gaussian_rootraisedcosine_ruido}
+\end{figure}
+
+\subsection{Combinação: RaisedCosine (Tx) + RaisedCosine (Rx) com ruído no TIA}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/RaisedCosine_RaisedCosine/olho.png}
+        \caption{O diagrama de olho apresenta uma abertura visível, o que representa um resultado razoável, mesmo com o ruído de transimpedância injetado.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/RaisedCosine_RaisedCosine/espectro.png}
+        \caption{O espetro está bem limitado em frequência, o que representa um bom resultado em termos de largura de banda. Melhorou um bocado o SNR, mas ainda é um sinal muito "sujo".}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{RaisedCosine} no transmissor e \texttt{RaisedCosine} no recetor, com ruído no amplificador de transimpedância.}
+    \label{fig:raisedcosine_raisedcosine_ruido}
+\end{figure}
+
+\subsection{Combinação: RaisedCosine (Tx) + RootRaisedCosine (Rx) com ruído no TIA}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/RaisedCosine_RootRaisedCosine/olho.png}
+        \caption{O diagrama de olho apresenta uma abertura ainda visível, o que representa um resultado razoável, apesar da degradação causada pelo ruído.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/RaisedCosine_RootRaisedCosine/espectro.png}
+        \caption{O espetro exibe uma filtragem eficaz da banda de ruído, mantendo o sinal focado na largura de banda de Nyquist ($\approx \SI{25}{GHz}$), o que representa um bom resultado.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{RaisedCosine} no transmissor e \texttt{RootRaisedCosine} no recetor, com ruído no amplificador de transimpedância.}
+    \label{fig:raisedcosine_rootraisedcosine_ruido}
+\end{figure}
+
+\subsection{Combinação: RootRaisedCosine (Tx) + RootRaisedCosine (Rx) com ruído no TIA}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/RootRaisedCosine_RootRaisedCosine/olho.png}
+        \caption{O diagrama de olho apresenta a abertura mais limpa e bem definida, o que representa o melhor resultado, mesmo com a presença de ruído.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 2/8/RootRaisedCosine_RootRaisedCosine/image.png}
+        \caption{O espetro está bem limitado em frequência, o que representa também um resultado muito bom em termos de largura de banda.}
+    \end{subfigure}
+    \caption{Resultados obtidos para a combinação \texttt{RootRaisedCosine} no transmissor e \texttt{RootRaisedCosine} no recetor, com ruído no amplificador de transimpedância.}
+    \label{fig:rootraisedcosine_rootraisedcosine_ruido}
+\end{figure}
+
+Com a ativação do ruído no TIA, todas as combinações apresentaram pior desempenho, com maior dispersão do sinal e maior fecho do diagrama de olho, levando ao aumento do BER. Ainda assim, a combinação \texttt{RootRaisedCosine + RootRaisedCosine} continuou a apresentar o melhor resultado, por manter a maior abertura do olho e uma boa limitação espectral, mostrando ser a mais robusta na presença de ruído.
+
+% ----------------------------------------------------------------
+\subsection*{Alínea 9) --- Impacto do Atraso do Relógio no BER}
+% ----------------------------------------------------------------
+
+Para as quatro combinações de filtros, com ruído ativo, variou-se o parâmetro \texttt{initialDelayClockRecovery\_ps} e mediu-se o BER. Tabela~\ref{tab:ber_clock}.
+
+\begin{table}[H]
+\centering
+\caption{BER para diferentes valores de atraso inicial do relógio, com ruído TIA ativo ($5\times10^{-13}$~A/Hz).}
+\label{tab:ber_clock}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Filtro Tx} & \textbf{Filtro Rx} & \textbf{Atraso (ps)} & \textbf{BER} \\
+\hline
+RRC & RRC & 200  & $5.02 \times 10^{-1}$ \\
+RRC & RRC & 400  & $0.00 \times 10^{0}$ \\
+RRC & RRC & 600  & $5.03 \times 10^{-1}$ \\
+RRC & RRC & 800  & $5.06 \times 10^{-1}$ \\
+RRC & RRC & 1000 & $5.01 \times 10^{-1}$ \\
+\hline
+RC & RC & 200  & $5.04 \times 10^{-1}$ \\
+RC & RC & 400  & $0.00 \times 10^{0}$ \\
+RC & RC & 600  & $5.03 \times 10^{-1}$ \\
+RC & RC & 800  & $5.06 \times 10^{-1}$ \\
+RC & RC & 1000 & $5.01 \times 10^{-1}$ \\
+\hline
+Gaussian & Gaussian & 200  & $5.01 \times 10^{-1}$ \\
+Gaussian & Gaussian & 400  & $2.27 \times 10^{-1}$ \\
+Gaussian & Gaussian & 600  & $5.02 \times 10^{-1}$ \\
+Gaussian & Gaussian & 800  & $5.23 \times 10^{-1}$ \\
+Gaussian & Gaussian & 1000 & $4.87 \times 10^{-1}$ \\
+\hline
+NoFilter & NoFilter & 200  & $5.09 \times 10^{-1}$ \\
+NoFilter & NoFilter & 400  & $5.12 \times 10^{-1}$ \\
+NoFilter & NoFilter & 600  & $4.87 \times 10^{-1}$ \\
+NoFilter & NoFilter & 800  & $4.99 \times 10^{-1}$ \\
+NoFilter & NoFilter & 1000 & $5.05 \times 10^{-1}$ \\
+\hline
+\end{tabular}
+\end{table}
+
+
+Com base nos resultados da Tabela \ref{tab:ber_clock}, conclui-se o seguinte:
+
+\begin{itemize}
+    \item \textbf{Instante Ótimo de Amostragem:} Existe um valor crítico de atraso inicial (\SI{400}{ps}) onde o BER é minimizado. Fora deste ponto, o erro aproxima-se de \num{0.5}, indicando uma perda total de sincronismo e incapacidade de recuperar os dados.
+    \item \textbf{RootRaisedCosine e RaisedCosine:} As combinações \texttt{RRC+RRC} e \texttt{RC+RC} são as únicas que permitem obter um BER de \num{0} no instante ótimo. Isto confirma que estes filtros mitigam eficazmente a interferência intersimbólica (ISI) e o ruído do TIA ($5\times10^{-13}$~A/Hz).
+    \item \textbf{Ineficácia do Filtro Gaussiano:} Mesmo no melhor instante de amostragem, a filtragem Gaussiana apresenta um BER elevado (\num{2.27e-1}), reafirmando que este filtro introduz ISI excessiva que impede que haja uma comunicação fiável.
+    \item \textbf{Ausência de Filtragem:} A configuração \texttt{NoFilter} resulta num BER de aproximadamente \num{0.5} em todos os atrasos, provando que, sem a devida filtragem, o ruído do sistema domina completamente o sinal.
+\end{itemize}
+
+
+% ----------------------------------------------------------------
+\section*{Parte III --- Canal Ótico}
+% ----------------------------------------------------------------
+
+Esta parte III foi feita com RootRaisedCosine no transmissor e no recetor, pois foi a combinação que apresentou melhor desempenho na parte II, tanto com ruído como sem ruído. Assim, esta escolha permite analisar o impacto da propagação na fibra de forma mais clara, sem que o desempenho seja comprometido por uma escolha de filtros menos eficaz.
+
+% ----------------------------------------------------------------
+\subsection*{Alínea 3) --- Atenuação na Fibra}
+% ----------------------------------------------------------------
+
+\subsection{Propagação na fibra sem atenuação}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/sem_atenuacao/0.png}
+        \caption{\SI{0}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/sem_atenuacao/20500.png}
+        \caption{\SI{20500}{m}}
+    \end{subfigure}
+
+    \vspace{0.4cm}
+
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/sem_atenuacao/40500.png}
+        \caption{\SI{40500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/sem_atenuacao/60500.png}
+        \caption{\SI{60500}{m}}
+    \end{subfigure}
+
+    \vspace{0.4cm}
+
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/sem_atenuacao/80500.png}
+        \caption{\SI{80500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/sem_atenuacao/100000.png}
+        \caption{\SI{100000}{m}}
+    \end{subfigure}
+    \caption{Evolução do sinal ao longo da fibra, sem atenuação.}
+    \label{fig:sem_atenuacao_propagacao}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/sem_atenuacao/0_olho.png}
+        \caption{\SI{0}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/sem_atenuacao/20500_olho.png}
+        \caption{\SI{20500}{m}}
+    \end{subfigure}
+
+    \vspace{0.4cm}
+
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/sem_atenuacao/40500_olho.png}
+        \caption{\SI{40500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/sem_atenuacao/60500_olho.png}
+        \caption{\SI{60500}{m}}
+    \end{subfigure}
+
+    \vspace{0.4cm}
+
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/sem_atenuacao/80500_olho.png}
+        \caption{\SI{80500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/sem_atenuacao/100000_olho.png}
+        \caption{\SI{100000}{m}}
+    \end{subfigure}
+    \caption{Diagramas de olho ao longo da fibra, sem atenuação.}
+    \label{fig:sem_atenuacao_olho}
+\end{figure}
+
+Sem atenuação, observa-se que o sinal mantém praticamente a mesma potência
+ao longo da fibra e que o diagrama de olho sofre alterações muito pequenas
+com a distância. Assim, a propagação na fibra não introduz degradação
+significativa no sinal. Para \texttt{initialDelayClockRecovery\_ps=800},
+obteve-se \textit{BER}=0, confirmando que a transmissão se manteve sem erros
+detetáveis.
+
+\subsection{Propagação na fibra com atenuação}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/com_atenuacao/0.png}
+        \caption{\SI{0}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/com_atenuacao/20500.png}
+        \caption{\SI{20500}{m}}
+    \end{subfigure}
+
+    \vspace{0.4cm}
+
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/com_atenuacao/40500.png}
+        \caption{\SI{40500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/com_atenuacao/60500.png}
+        \caption{\SI{60500}{m}}
+    \end{subfigure}
+
+    \vspace{0.4cm}
+
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/com_atenuacao/80500.png}
+        \caption{\SI{80500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/com_atenuacao/100000.png}
+        \caption{\SI{100000}{m}}
+    \end{subfigure}
+    \caption{Evolução do sinal ao longo da fibra, com atenuação.}
+    \label{fig:com_atenuacao_propagacao}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/com_atenuacao/0_olho.png}
+        \caption{\SI{0}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/com_atenuacao/20500_olho.png}
+        \caption{\SI{20500}{m}}
+    \end{subfigure}
+
+    \vspace{0.4cm}
+
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/com_atenuacao/40500_olho.png}
+        \caption{\SI{40500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/com_atenuacao/60500_olho.png}
+        \caption{\SI{60500}{m}}
+    \end{subfigure}
+
+    \vspace{0.4cm}
+
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/com_atenuacao/80500_olho.png}
+        \caption{\SI{80500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/3/com_atenuacao/100000_olho.png}
+        \caption{\SI{100000}{m}}
+    \end{subfigure}
+    \caption{Diagramas de olho ao longo da fibra, com atenuação.}
+    \label{fig:com_atenuacao_olho}
+\end{figure}
+
+A fibra foi configurada com atenuação de \SI{0.25}{dB/km} e comprimento de
+\SI{100}{km}. A perda total ao longo da ligação é, portanto:
+\begin{equation}
+    L_{\mathrm{total}} = 0.25 \, \frac{\mathrm{dB}}{\mathrm{km}}
+    \times 100 \, \mathrm{km} = \SI{25}{dB},
+\end{equation}
+o que corresponde a uma redução de potência por um fator de
+$10^{25/10} \approx 316$. Com esta perda severa e sem qualquer amplificação
+para a compensar, o sinal chega ao recetor com potência muito reduzida.
+A amplitude do sinal diminui progressivamente com a distância percorrida na
+fibra e o diagrama de olho mantém a sua forma geral, mas com níveis de
+amplitude cada vez menores. Para \texttt{initialDelayClockRecovery\_ps=800},
+obteve-se \textit{BER}$\,=3.74\times10^{-1}$, evidenciando uma degradação
+significativa do desempenho do sistema.
+
+
+
+\subsection{Alínea 5}
+
+Para esta alínea, analisou-se o diagrama de olho usando o sinal
+\texttt{S10\_ReceiverFilterOut\_1.sgn} do recetor, considerando três
+configurações de ganho no booster amplifier e no preamplifier.
+O objetivo é compensar os \SI{25}{dB} de perda calculados anteriormente,
+distribuindo o ganho de formas distintas.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.32\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/5/caso1/image.png}
+        \caption{Case 1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.32\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/5/caso2/image.png}
+        \caption{Case 2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.32\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/5/caso3/image.png}
+        \caption{Case 3}
+    \end{subfigure}
+    \caption{Diagramas de olho obtidos para os três casos analisados.}
+    \label{fig:parte3_alinea5}
+\end{figure}
+
+\subsection{Case 1}
+
+\begin{itemize}
+    \item \texttt{boosterAmplifierGain\_dB=25.0}
+    \item \texttt{preAmplifierGain\_dB=0.0}
+\end{itemize}
+
+Obteve-se \textit{BER}$=0.00\times10^{0}$. O diagrama de olho apresenta uma
+abertura bem visível, indicando um resultado muito bom.
+
+\subsection{Case 2}
+
+\begin{itemize}
+    \item \texttt{boosterAmplifierGain\_dB=0.0}
+    \item \texttt{preAmplifierGain\_dB=25.0}
+\end{itemize}
+
+Obteve-se \textit{BER}$=7.66\times10^{-2}$. O diagrama de olho apresenta-se
+mais fechado, indicando maior degradação do sinal e pior desempenho.
+
+\subsection{Case 3}
+
+\begin{itemize}
+    \item \texttt{boosterAmplifierGain\_dB=12.5}
+    \item \texttt{preAmplifierGain\_dB=12.5}
+\end{itemize}
+
+Obteve-se \textit{BER}$=0.00\times10^{0}$. O diagrama de olho apresenta boa
+abertura, mostrando também um resultado muito bom.
+
+\textbf{Conclusão:} A colocação de ganho apenas no recetor (Caso~2) é a
+pior estratégia: quando o sinal chega ao pré-amplificador com potência
+muito baixa, o ruído de emissão espontânea amplificada (ASE) introduzido
+pelo amplificador possui uma relação sinal-ruído (SNR) irreversivelmente
+degradada --- a SNR na saída do pré-amplificador não pode recuperar a que
+existia à entrada da fibra. Em contraste, o booster (Caso~1) amplifica o
+sinal antes de este entrar na fibra, mantendo a potência elevada durante a
+propagação e preservando a SNR. O Caso~3 distribui o ganho de forma
+equilibrada, obtendo também BER nulo com menor potência de saturação
+exigida a cada amplificador individualmente.
+% ----------------------------------------------------------------
+\subsection*{Alínea 6) --- Não-linearidades da Fibra}
+% ----------------------------------------------------------------
+
+\subsection{Propagação na fibra sem atenuação}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/sem_atenuacao/0.png}
+        \caption{\SI{0}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/sem_atenuacao/20500.png}
+        \caption{\SI{20500}{m}}
+    \end{subfigure}
+
+    \vspace{0.4cm}
+
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/sem_atenuacao/40500.png}
+        \caption{\SI{40500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/sem_atenuacao/60500.png}
+        \caption{\SI{60500}{m}}
+    \end{subfigure}
+
+    \vspace{0.4cm}
+
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/sem_atenuacao/80500.png}
+        \caption{\SI{80500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/sem_atenuacao/100000.png}
+        \caption{\SI{100000}{m}}
+    \end{subfigure}
+    \caption{Evolução do sinal ao longo da fibra, sem atenuação.}
+    \label{fig:parte3_alinea6_sem_atenuacao_sinal}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.39\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/sem_atenuacao/0_olho.png}
+        \caption{\SI{0}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.39\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/sem_atenuacao/20500_olho.png}
+        \caption{\SI{20500}{m}}
+    \end{subfigure}
+
+    \vspace{0.3cm}
+
+    \begin{subfigure}[t]{0.39\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/sem_atenuacao/40500_olho.png}
+        \caption{\SI{40500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.39\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/sem_atenuacao/60500_olho.png}
+        \caption{\SI{60500}{m}}
+    \end{subfigure}
+
+    \vspace{0.3cm}
+
+    \begin{subfigure}[t]{0.39\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/sem_atenuacao/80500_olho.png}
+        \caption{\SI{80500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.39\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/sem_atenuacao/100000_olho.png}
+        \caption{\SI{100000}{m}}
+    \end{subfigure}
+    \caption{Diagramas de olho do sinal recebido ao longo da fibra, sem atenuação.}
+    \label{fig:parte3_alinea6_sem_atenuacao_olho}
+\end{figure}
+
+Ao definir \texttt{nonlinearCoeficient\_per\_W\_per\_km=1.0}, passou-se a
+considerar a não-linearidade da fibra. O principal efeito em causa é a
+\textit{Self-Phase Modulation} (SPM), resultante do efeito Kerr: o índice
+de refração da fibra depende da potência do sinal, o que provoca uma
+rotação de fase proporcional à intensidade instantânea. Essencialmente,
+partes do sinal com maior potência ficam com uma fase diferente das partes
+com menor potência.
+
+No caso sem atenuação, a potência mantém-se elevada ao longo de toda a
+fibra, pelo que a SPM se acumula continuamente. Mesmo assim, os diagramas
+de olho mantiveram-se abertos e obteve-se BER$\,=\,0.00\times10^{0}$.
+Isto deve-se ao facto de a dispersão estar desativada
+(\texttt{dispersionCoeficient=0}): sem dispersão, a SPM traduz-se apenas
+numa rotação de fase global que o recetor coerente consegue absorver, não
+introduzindo distorção relevante na deteção.
+
+\subsection{Propagação na fibra com atenuação}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/com_atenuacao/0.png}
+        \caption{\SI{0}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/com_atenuacao/20500.png}
+        \caption{\SI{20500}{m}}
+    \end{subfigure}
+
+    \vspace{0.4cm}
+
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/com_atenuacao/40500.png}
+        \caption{\SI{40500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/com_atenuacao/60500.png}
+        \caption{\SI{60500}{m}}
+    \end{subfigure}
+
+    \vspace{0.4cm}
+
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/com_atenuacao/80500.png}
+        \caption{\SI{80500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/com_atenuacao/100000.png}
+        \caption{\SI{100000}{m}}
+    \end{subfigure}
+    \caption{Evolução do sinal ao longo da fibra, com atenuação.}
+    \label{fig:parte3_alinea6_com_atenuacao_sinal}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.39\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/com_atenuacao/0_olho.png}
+        \caption{\SI{0}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.39\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/com_atenuacao/20500_olho.png}
+        \caption{\SI{20500}{m}}
+    \end{subfigure}
+
+    \vspace{0.3cm}
+
+    \begin{subfigure}[t]{0.39\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/com_atenuacao/40500_olho.png}
+        \caption{\SI{40500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.39\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/com_atenuacao/60500_olho.png}
+        \caption{\SI{60500}{m}}
+    \end{subfigure}
+
+    \vspace{0.3cm}
+
+    \begin{subfigure}[t]{0.39\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/com_atenuacao/80500_olho.png}
+        \caption{\SI{80500}{m}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.39\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Imagens/Parte 3/6/com_atenuacao/100000_olho.png}
+        \caption{\SI{100000}{m}}
+    \end{subfigure}
+    \caption{Diagramas de olho do sinal recebido ao longo da fibra, com atenuação.}
+    \label{fig:parte3_alinea6_com_atenuacao_olho}
+\end{figure}
+
+Com \texttt{nonlinearCoeficient\_per\_W\_per\_km=1.0} e atenuação ativa,
+o sinal perde potência ao longo da fibra, o que reduz os efeitos de SPM
+com a distância. No entanto, a atenuação introduz por si só uma forte
+degradação do SNR. Nos primeiros quilómetros, onde a potência ainda é
+elevada, a SPM acumula-se, e a partir daí a atenuação domina.
+O resultado é uma degradação combinada dos dois efeitos, visível nos
+diagramas de olho e confirmada pelo BER$\,=\,4.21\times10^{-1}$.
+Conclui-se que a presença simultânea de não-linearidade e atenuação é
+claramente mais prejudicial do que cada um dos efeitos isolado.
+
+% ================================================================
+\section*{Parte IV --- Respostas às Perguntas}
+% ================================================================
+
+\subsection*{Question 1) What is the bandwidth of the signal at the output of the discrete-to-continuous time converter? Estimate the bandwidth analytically and compare it with the simulation results.}
+
+Para o sinal QPSK usado no relatório, com \(R_b=\SI{100}{Gbit/s}\) e \(M=4\), cada símbolo transporta
+\[
+k=\log_2(M)=2 \text{ bits/símbolo},
+\]
+pelo que o \textit{baud rate} é
+\[
+R_s=\frac{R_b}{k}=\frac{100}{2}=\SI{50}{GBaud},
+\]
+e o período de símbolo vale
+\[
+T_s=\frac{1}{R_s}=\SI{20}{ps}.
+\]
+
+À saída do bloco \textit{DiscreteToContinuousTime}, os sinais \(I\) e \(Q\) são pulsos retangulares de duração \(T_s\), como se observa na Fig.~\ref{fig:d2ct_pl20}. A transformada de Fourier de um pulso retangular tem a forma de uma função \(\mathrm{sinc}\), pelo que o primeiro nulo do espetro ocorre em
+\[
+f=\frac{1}{T_s}=R_s.
+\]
+Logo, a largura de banda analítica até ao primeiro nulo é
+\[
+B_{\mathrm{null}}=R_s=\SI{50}{GHz}
+\qquad \text{(\textit{one-sided})}.
+\]
+
+Este resultado está de acordo com a simulação apresentada na Fig.~\ref{fig:d2ct_pl20}, onde o primeiro nulo do espetro se observa aproximadamente em \(\SI{50}{GHz}\). A comparação com a Fig.~\ref{fig:d2ct_pl4} mostra ainda que o aumento de \texttt{patternLength} para 20 foi importante para tornar o espetro mais contínuo e mais representativo da ocupação espectral real, enquanto para \texttt{patternLength}=4 o espetro aparece mais ``espetado'' devido à maior periodicidade da sequência.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 2) What is the bandwidth of the signal after the pulse-shaper? Estimate the bandwidth analytically and compare it with the simulation results for different pulse-shaper impulse responses. What is the importance of the pulse-shaper?}
+
+O efeito do \textit{Pulse Shaper} foi analisado comparando os sinais antes e depois do bloco na Fig.~\ref{fig:al8_ps}. No domínio do tempo, as transições tornam-se mais suaves; no domínio da frequência, isso traduz-se numa redução clara da energia em altas frequências.
+
+Para um filtro Raised Cosine com fator de \textit{roll-off} \(\alpha\), a largura de banda \textit{one-sided} é dada por
+\[
+B_{\mathrm{RC}}=\frac{R_s}{2}(1+\alpha).
+\]
+Como neste trabalho \(R_s=\SI{50}{GBaud}\), segue-se que
+\[
+B_{\mathrm{RC}}=25(1+\alpha)\ \si{GHz}.
+\]
+
+Os resultados experimentais obtidos para os vários tipos de \textit{pulse shaper} foram resumidos na Tabela~\ref{tab:ps_isi_bw}:
+\begin{itemize}
+    \item \textbf{NoFilter:} \(B_{-30}> \SI{400}{GHz}\);
+    \item \textbf{RaisedCosine:} \(B_{-30}\approx \SI{29.3}{GHz}\);
+    \item \textbf{RootRaisedCosine:} \(B_{-30}\approx \SI{32.9}{GHz}\);
+    \item \textbf{Gaussian:} \(B_{-30}\approx \SI{74.4}{GHz}\).
+\end{itemize}
+Isto pode ser observado diretamente nas Figs.~\ref{fig:nofilter}, \ref{fig:rc}, \ref{fig:rrc} e \ref{fig:gauss}.
+
+Mais tarde, no dimensionamento para o sistema WDM, foi escolhida a configuração \texttt{RaisedCosine} com \(\alpha=0.05\), tendo-se medido
+\[
+B_{-30,\mathrm{one-sided}}\approx \SI{26.9}{GHz},
+\]
+como se mostra na Fig.~\ref{fig:al10_results}. Este valor está muito próximo da estimativa analítica:
+\[
+B\approx 25(1+0.05)=\SI{26.25}{GHz}.
+\]
+Além disso, a banda ocupada a \(-30\) dB ficou em cerca de \(\SI{53.8}{GHz}\) (\textit{two-sided}), o que permitiu garantir um \textit{guard band} de \(\SI{46.2}{GHz}>\SI{40}{GHz}\), cumprindo o requisito da alínea 10.
+
+Assim, a importância do \textit{pulse-shaper} é dupla: limita a largura de banda ocupada, o que é essencial em sistemas WDM, e condiciona a forma temporal dos pulsos, tendo impacto direto na ISI e, por consequência, no BER do sistema.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 3) What is the impact of the transmitter pulse shaper on the inter-symbol interference?}
+
+O impacto do \textit{transmitter pulse shaper} na ISI foi analisado diretamente pelos diagramas de olho do sinal \texttt{S5\_PulseShaper\_Out\_1.sgn}, apresentados nas Figs.~\ref{fig:nofilter}, \ref{fig:rc}, \ref{fig:rrc} e \ref{fig:gauss}, e resumidos na Tabela~\ref{tab:ps_isi_bw}.
+
+Os resultados mostram que:
+\begin{itemize}
+    \item \textbf{NoFilter} conduz a um espetro excessivamente largo e não constitui uma solução adequada para transmissão eficiente;
+    \item \textbf{RaisedCosine} satisfaz o critério de Nyquist e apresentou zero ISI nos instantes de amostragem, com um olho bem aberto;
+    \item \textbf{RootRaisedCosine}, observado apenas no transmissor, ainda apresenta ISI residual, porque a resposta Nyquist completa só é obtida quando há outro RRC no recetor;
+    \item \textbf{Gaussian} não satisfaz o critério de Nyquist, introduzindo ISI visível no diagrama de olho.
+\end{itemize}
+
+Esta influência do \textit{pulse shaper} no transmissor refletiu-se depois também na Parte II. Quando se passaram a testar combinações Tx/Rx em \textit{back-to-back}, verificou-se que a combinação \texttt{RootRaisedCosine + RootRaisedCosine} foi a que apresentou o melhor diagrama de olho com ruído ativo (Fig.~\ref{fig:rootraisedcosine_rootraisedcosine_ruido}) e BER nula no atraso ótimo de \SI{400}{ps} (Tabela~\ref{tab:ber_clock}). Ou seja, a escolha do \textit{pulse shaper} no transmissor condiciona diretamente a ISI do sistema e a eficácia da filtragem no recetor.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 4) What is the optimum pulse shaper impulse response for a given baud rate? Why?}
+
+Há dois critérios para definir o que é ``ótimo'' neste contexto: um é o cumprimento do requisito espectral para o sistema WDM, e outro é a minimização da ISI e maximização do SNR no sistema completo transmissor--recetor. 
+
+Se o critério for apenas cumprir o requisito espectral do sistema WDM com zero ISI no transmissor, então a escolha feita na alínea 10 da Parte I foi adequada: um filtro \texttt{RaisedCosine} com \(\alpha=0.05\), que conduziu a \(B_{-30,\mathrm{one-sided}}\approx \SI{26.9}{GHz}\) e permitiu garantir o \textit{guard band} exigido, como se mostra na Fig.~\ref{fig:al10_results}.
+
+No entanto, olhando para o sistema completo transmissor--recetor, a solução que se revelou melhor ao longo do relatório foi a combinação \textbf{RootRaisedCosine no transmissor e RootRaisedCosine no recetor}. Na Parte II, esta combinação apresentou o diagrama de olho mais limpo na presença de ruído (Fig.~\ref{fig:rootraisedcosine_rootraisedcosine_ruido}) e atingiu
+\[
+BER = 0.00\times 10^{0}
+\]
+para \texttt{initialDelayClockRecovery\_ps}=400 ps, conforme a Tabela~\ref{tab:ber_clock}. Na Parte III, foi precisamente esta combinação que foi escolhida para estudar o canal ótico, por ser a mais robusta. Com ela obteve-se BER nula sem atenuação, como mostrado nas Figs.~\ref{fig:sem_atenuacao_propagacao} e \ref{fig:sem_atenuacao_olho}, e também BER nula nos Casos 1 e 3 da compensação de ganho ótico (Fig.~\ref{fig:parte3_alinea5}).
+
+A razão teórica é que a cascata RRC+RRC forma uma resposta Raised Cosine completa, satisfaz o critério de Nyquist e implementa filtragem casada, maximizando o SNR no instante de amostragem. Por isso, no contexto do sistema coerente estudado, a solução mais adequada do ponto de vista global foi \textbf{RRC no transmissor em conjunto com RRC no recetor}.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 5) What is the purpose of the local oscillator?}
+
+No transmissor, o \textit{local oscillator} gera a portadora ótica contínua que vai ser modulada pelo modulador IQ com os sinais \(I\) e \(Q\). Sem esta portadora, não seria possível converter o sinal elétrico num sinal ótico para transmitir na fibra.
+
+Isto é coerente com a arquitetura da Fig.~\ref{fig:tx_arch} e com os resultados da Parte III, onde o sinal ótico se propaga ao longo da fibra, sofre atenuação, pode ser amplificado e depois é recuperado no recetor. Sem o \textit{local oscillator}, esse sinal ótico simplesmente não existiria.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 6) What is the purpose of the IQ modulator?}
+
+O modulador IQ converte as componentes elétricas $I$ e $Q$ num sinal ótico modulado em amplitude e fase. Como se observou na Alínea 5 da Parte 1, este bloco permite gerar constelações complexas como a QPSK (\textbf{Figura \ref{fig:qpsk_constellation}}), permitindo transmitir 2 bits por símbolo e duplicando a eficiência espetral face a modulações binárias simples.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 7) How does the constellation's cardinality impact the communication channel's required bandwidth for the same bit rate?}
+
+A cardinalidade da constelação afeta diretamente o \textit{baud rate} necessário para um dado \textit{bit rate}. A relação é
+\[
+R_s=\frac{R_b}{\log_2(M)}.
+\]
+
+No caso estudado no relatório, foi usado QPSK, isto é, \(M=4\), pelo que
+\[
+\log_2(M)=2
+\qquad \Rightarrow \qquad
+R_s=\frac{\SI{100}{Gbit/s}}{2}=\SI{50}{GBaud}.
+\]
+Foi este valor que conduziu aos resultados experimentais da Parte I: largura de banda de aproximadamente \(\SI{50}{GHz}\) à saída do \textit{DiscreteToContinuousTime} (Fig.~\ref{fig:d2ct_pl20}) e larguras de banda entre cerca de \(\SI{26.9}{GHz}\) e \(\SI{32.9}{GHz}\) após \textit{pulse shaping}, dependendo do filtro escolhido (Tabela~\ref{tab:ps_isi_bw} e Fig.~\ref{fig:al10_results}).
+
+Assim, para o mesmo \(R_b\), aumentar \(M\) aumenta o número de bits por símbolo e reduz \(R_s\), o que permite reduzir a largura de banda requerida pelo canal. A contrapartida é uma maior sensibilidade ao ruído e às imperfeições do sistema, pois os símbolos ficam mais próximos entre si na constelação.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 8) If you only use one quadrature component instead of both, what will be the impact on the spectral efficiency?}
+
+O impacto seria uma redução de $50\%$ na eficiência espetral. Como visto na análise da constelação (\textbf{Figura \ref{fig:qpsk_constellation}}), cada símbolo utiliza as duas dimensões ortogonais para transportar informação. Se apenas uma fosse usada, seria necessário duplicar o baud rate para manter o mesmo bit rate, resultando numa largura de banda ocupada muito superior
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 9) What is the purpose of the local oscillator at the receiver?}
+
+No recetor, o \textit{local oscillator} é essencial para a deteção coerente. A sua função é fornecer uma referência ótica local que é misturada com o sinal recebido no \textit{Optical Hybrid}, conforme descrito na Fig.~\ref{fig:rx_arch}.
+
+Na análise funcional da Parte II, foi mostrado que o \textit{Optical Hybrid} produz quatro saídas com desfasamentos de \(0^\circ\), \(90^\circ\), \(180^\circ\) e \(270^\circ\), permitindo separar corretamente as componentes \(I\) e \(Q\). Sem esta referência local, não seria possível recuperar a informação em amplitude e fase de um sinal M-QAM. O efeito desta mistura coerente reflete-se depois nos sinais elétricos observados à saída do \textit{Differential Photoreceiver} (Figs.~\ref{fig:s6_photoreceiver} e \ref{fig:s7_photoreceiver}) e nos sinais filtrados do recetor (Figs.~\ref{fig:s10_filter} e \ref{fig:s11_filter}).
+
+Na Parte III, onde o canal ótico foi ativado, esta função tornou-se ainda mais importante, porque a informação teve de ser recuperada depois de a portadora ótica ter sofrido perdas, amplificação e, em alguns casos, efeitos não lineares. Sem o LO do recetor, essa recuperação coerente não seria possível.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 10) What is the impact of the electrical filter impulse response on the system performance, considering both the SNR and the inter-symbol interference?}
+
+A resposta impulsional do filtro elétrico impacta o desempenho através de um compromisso fundamental entre a rejeição de ruído (SNR) e o controlo da dispersão temporal (ISI):
+
+\begin{enumerate}
+    \item \textbf{Impacto no SNR:} O filtro atua como um passa-baixo que elimina o ruído fora da banda útil do sinal. Esta melhoria é evidente ao comparar os sinais ruidosos à saída do \textit{photoreceiver} (Figs.~\ref{fig:s6_photoreceiver} e \ref{fig:s7_photoreceiver}) com os sinais filtrados (Figs.~\ref{fig:s10_filter} e \ref{fig:s11_filter}), onde o diagrama de olho passa de totalmente fechado para uma abertura clara.
+    
+    \item \textbf{Impacto na ISI:} A forma do filtro determina o cumprimento do critério de Nyquist. Segundo a Tabela~\ref{tab:ber_clock}, as combinações \texttt{RRC+RRC} e \texttt{RC+RC} atingiram $BER = 0$ no instante ótimo (\SI{400}{ps}), pois garantem zero ISI. Pelo contrário, o filtro \texttt{Gaussian}, embora limite o ruído, introduz ISI intrínseca severa ($BER = \num{2.27e-1}$), enquanto a ausência de filtragem (\texttt{NoFilter}) impossibilita a distinção do sinal face ao ruído ($BER \approx 0.5$).
+    
+    \item \textbf{Robustez no Canal:} A escolha da resposta impulsional ótima (\texttt{RRC+RRC}) revelou-se decisiva na Parte~III. Esta configuração permitiu manter $BER = 0$ em cenários de amplificação balanceada (Casos 1 e 3, Fig.~\ref{fig:parte3_alinea5}). Contudo, o filtro não isola o sistema de degradações extremas de SNR por atenuação excessiva ($BER = \num{3.74e-1}$) ou distorção por não-linearidades ($BER = \num{4.21e-1}$).
+\end{enumerate}
+
+% ================================================================
+\section{Parte V --- Questões Originais}
+% ================================================================
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 11) How does the PRBS patternLength affect the periodicity of the generated binary sequence and the appearance of its spectrum?}
+
+O parâmetro \texttt{patternLength} determina o comprimento da sequência PRBS gerada, dado por
+\[
+L = 2^N - 1,
+\]
+onde \(N=\texttt{patternLength}\). Como o período de bit é \(T_b=\SI{10}{ps}\) para \(R_b=\SI{100}{Gbit/s}\), o período total da sequência é
+\[
+T_{\mathrm{PRBS}} = (2^N-1)\,T_b.
+\]
+
+No relatório, para \texttt{patternLength}=3 obteve-se \(L=7\) e
+\[
+T_{\mathrm{PRBS}} = 7\times \SI{10}{ps} = \SI{70}{ps},
+\]
+enquanto para \texttt{patternLength}=4 se obteve \(L=15\) e
+\[
+T_{\mathrm{PRBS}} = 15\times \SI{10}{ps} = \SI{150}{ps}.
+\]
+Isto pode ser observado na Fig.~\ref{fig:patternlength_time}, onde a sequência com maior \texttt{patternLength} demora mais tempo a repetir-se.
+
+Este efeito também se reflete no espetro. Como se mostra nas Figs.~\ref{fig:d2ct_pl4} e \ref{fig:d2ct_pl20}, para \texttt{patternLength}=4 o espetro é mais discreto e ``espetado'', porque a sequência se repete rapidamente. Já para \texttt{patternLength}=20, a repetição torna-se muito menos frequente e o espetro aparece mais contínuo e denso, sendo mais representativo de um sinal de dados aleatório.
+
+Assim, aumentar o \texttt{patternLength} não altera a envolvente espetral do pulso transmitido, mas reduz a periodicidade da sequência e torna o espetro mais adequado para análise prática da largura de banda.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 12) Why is Gray coding advantageous in the QPSK constellation used in this work?}
+
+A codificação Gray é vantajosa porque faz com que símbolos adjacentes na constelação só mudem em apenas 1 bit. No caso da constelação QPSK observada na Fig.~\ref{fig:qpsk_constellation}, o mapeamento usado foi
+\[
+00\rightarrow(-A,+A),\quad
+01\rightarrow(-A,-A),\quad
+10\rightarrow(+A,+A),\quad
+11\rightarrow(+A,-A).
+\]
+
+Isto significa que, se por efeito de ruído ou dispersão um símbolo for decidido como um dos seus vizinhos mais próximos, o erro introduzido será tipicamente de apenas 1 bit, e não de 2. Logo, a taxa de erro de bit fica menor do que ficaria com um mapeamento binário arbitrário.
+
+Esta vantagem é especialmente importante na Parte II, onde o ruído do TIA e o atraso do relógio causam dispersão na constelação recebida, como se observa na Fig.~\ref{fig:s18_s19_sampler}. Nesses casos, a utilização de Gray coding ajuda a reduzir o impacto de erros de decisão entre pontos adjacentes da constelação.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 13) If the guard band requirement were reduced from 40 GHz to 20 GHz, what would be the impact on the choice of the roll-off factor \(\alpha\)?}
+
+Na alínea 10 da Parte I, considerou-se um sistema WDM com espaçamento entre canais
+\[
+\Delta f = \SI{100}{GHz}
+\]
+e requisito de \textit{guard band}
+\[
+G > \SI{40}{GHz}.
+\]
+Daí resultou uma largura de banda máxima por canal de
+\[
+B_{\mathrm{channel,two-sided}} \le \SI{60}{GHz},
+\qquad
+B_{\mathrm{one-sided}} \le \SI{30}{GHz}.
+\]
+
+Como para um filtro Raised Cosine
+\[
+B = \frac{R_s}{2}(1+\alpha)=25(1+\alpha)\ \si{GHz},
+\]
+obteve-se a condição
+\[
+25(1+\alpha)\le 30
+\quad \Rightarrow \quad
+\alpha \le 0.2.
+\]
+Por isso, foi escolhida a configuração \(\alpha=0.05\), que deu
+\(B_{-30,\mathrm{one-sided}}\approx \SI{26.9}{GHz}\), conforme a
+Fig.~\ref{fig:al10_results}.
+
+Se o requisito de \textit{guard band} fosse reduzido para apenas \(\SI{20}{GHz}\), então a largura de banda máxima por canal passaria a ser
+\[
+B_{\mathrm{channel,two-sided}} \le \SI{80}{GHz},
+\qquad
+B_{\mathrm{one-sided}} \le \SI{40}{GHz}.
+\]
+Neste caso, a condição sobre \(\alpha\) seria
+\[
+25(1+\alpha)\le 40
+\quad \Rightarrow \quad
+\alpha \le 0.6.
+\]
+
+Logo, com um requisito de \textit{guard band} menos exigente, seria possível escolher um \textit{roll-off} maior. Isso tornaria o filtro mais fácil de implementar no tempo, embora à custa de uma maior ocupação espetral. Portanto, a principal consequência seria uma maior flexibilidade na escolha de \(\alpha\).
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 14) Why does the recovered clock signal (S16) present an unstable behavior during the initial instants of the simulation?}
+
+O sinal de relógio recuperado \texttt{S16} apresenta comportamento instável nos instantes iniciais porque o bloco \textit{Clock Recovery} necessita de um tempo de convergência para se sincronizar com o sinal recebido. Isto é visível na Fig.~\ref{fig:s16_clock}, onde até aproximadamente \(\SI{0.8}{ns}\) o relógio ainda não apresenta pulsos regulares e estáveis.
+
+Durante esta fase inicial, o algoritmo de recuperação de relógio ainda está a estimar o instante ótimo de amostragem a partir do sinal recebido. Só depois dessa convergência é que passa a gerar um relógio sincronizado com o transmissor.
+
+Este comportamento explica também por que razão a escolha do atraso inicial do relógio tem um impacto tão forte no BER, como se observa na Tabela~\ref{tab:ber_clock}. Se a amostragem não for feita no instante correto, o sistema passa a decidir praticamente ao acaso.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 15) What is the function of the 90-degree phase shift introduced by the Optical Hybrid at the receiver?}
+
+A desfasagem de \(90^\circ\) introduzida pelo \textit{Optical Hybrid} é necessária para separar as componentes em fase \(I\) e em quadratura \(Q\) do sinal recebido. Como se descreve na arquitetura do recetor da Fig.~\ref{fig:rx_arch}, o \textit{Optical Hybrid} combina o sinal recebido com o oscilador local e gera saídas com desfasamentos de \(0^\circ\), \(90^\circ\), \(180^\circ\) e \(270^\circ\).
+
+Graças a esta estrutura, os dois \textit{Differential Photoreceivers} conseguem extrair separadamente as componentes \(I\) e \(Q\), que depois são observadas nos sinais \texttt{S6} e \texttt{S7} das Figs.~\ref{fig:s6_photoreceiver} e \ref{fig:s7_photoreceiver}. Sem esta diferença de fase de \(90^\circ\), o recetor não conseguiria distinguir corretamente as duas dimensões ortogonais da constelação QPSK/M-QAM.
+
+Assim, o papel da desfasagem de \(90^\circ\) é permitir a deteção coerente completa do sinal complexo, preservando a informação de amplitude e fase.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 16) Why is the parameter \texttt{initialDelayClockRecovery\_ps} so important for the receiver performance, and what does the obtained BER table show about the optimum sampling instant?}
+
+Este parâmetro define o instante em que o \textit{Sampler} recolhe a amostra do sinal contínuo para decisão. Como demonstrado na Tabela~\ref{tab:ber_clock} da Parte 2, o desempenho é extremamente sensível a este valor. Para as combinações RRC e RC, o BER foi nulo exatamente em \SI{400}{ps}. Desvios deste valor (para \SI{200}{ps} ou \SI{600}{ps}) resultam em amostragens fora do centro do diagrama de olho, onde a interferência intersimbólica é elevada, levando a um BER próximo de $0.5$. Isto prova que o sincronismo temporal é crítico em sistemas de alto débito binário.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 17) What was the role of the receiver equalizer in the tested configuration, and why was its impact almost negligible?}
+
+O \textit{Receiver Equalizer} tem como função compensar distorções lineares do canal, como a dispersão cromática. No entanto, como observado nas Figs.~\ref{fig:s6_s8} e \ref{fig:s7_s9} da Parte 2, o seu impacto foi praticamente nulo. Isto justifica-se pelo facto de a simulação ter sido realizada inicialmente em modo \textit{back-to-back} ou com o coeficiente de dispersão da fibra desativado ($D=0$). Sem dispersão para alargar os pulsos no tempo, não houve distorção linear que exigisse compensação por parte do equalizador.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 18) What was the impact of fiber attenuation on the signal evolution along the propagation distance, on the eye diagram, and on the estimated BER?}
+
+O impacto da atenuação da fibra foi analisado na Parte III, comparando os casos sem e com atenuação. Sem atenuação, as Figs.~\ref{fig:sem_atenuacao_propagacao} e \ref{fig:sem_atenuacao_olho} mostram que o sinal mantém praticamente a mesma potência ao longo da fibra e que o diagrama de olho sofre alterações muito pequenas com a distância. Nessa situação, obteve-se
+\[
+BER = 0.00\times10^{0}
+\]
+para \texttt{initialDelayClockRecovery\_ps}=800 ps.
+
+Quando se ativou a atenuação da fibra, com
+\[
+\SI{0.25}{dB/km} \times \SI{100}{km} = \SI{25}{dB},
+\]
+a perda total tornou-se muito elevada. As Figs.~\ref{fig:com_atenuacao_propagacao} e \ref{fig:com_atenuacao_olho} mostram que a amplitude do sinal diminui progressivamente com a distância e que o diagrama de olho mantém a forma geral, mas com níveis cada vez menores.
+
+Como consequência, o desempenho degradou-se significativamente e o BER passou para
+\[
+BER = 3.74\times10^{-1}.
+\]
+
+Assim, a atenuação não alterou drasticamente a forma qualitativa do olho, mas reduziu fortemente a potência recebida e, com isso, degradou a deteção e aumentou muito o BER.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 19) Why is placing all the optical gain only in the preamplifier a worse strategy than using a booster amplifier or a balanced gain distribution?}
+
+Esta comparação foi feita na Alínea 5 da Parte III, através dos três casos testados na Fig.~\ref{fig:parte3_alinea5}.
+
+No \textbf{Case 1}, com
+\[
+\texttt{boosterAmplifierGain\_dB}=25.0,
+\qquad
+\texttt{preAmplifierGain\_dB}=0.0,
+\]
+obteve-se
+\[
+BER=0.00\times10^{0}.
+\]
+
+No \textbf{Case 2}, com ganho apenas no preamplificador,
+\[
+\texttt{boosterAmplifierGain\_dB}=0.0,
+\qquad
+\texttt{preAmplifierGain\_dB}=25.0,
+\]
+o BER piorou para
+\[
+BER=7.66\times10^{-2}.
+\]
+
+No \textbf{Case 3}, com distribuição equilibrada do ganho,
+\[
+\texttt{boosterAmplifierGain\_dB}=12.5,
+\qquad
+\texttt{preAmplifierGain\_dB}=12.5,
+\]
+obteve-se novamente
+\[
+BER=0.00\times10^{0}.
+\]
+
+A razão física é que, no Caso 2, o sinal percorre toda a fibra com potência muito baixa e chega ao recetor já fortemente degradado. Amplificar apenas no fim não recupera a qualidade que se perdeu ao longo da propagação. Pelo contrário, o booster amplifica o sinal antes da fibra, mantendo-o mais forte durante a transmissão, e a solução balanceada consegue um efeito semelhante, repartindo o ganho entre os dois amplificadores.
+
+Assim, colocar todo o ganho apenas no preamplificador é pior porque o sinal já chega demasiado degradado ao recetor, enquanto o booster ou a distribuição equilibrada preservam melhor a qualidade global do sistema.
+
+% ----------------------------------------------------------------
+
+\subsection*{Question 20) What was the impact of activating fiber nonlinearities when the dispersion coefficient was kept equal to zero?}
+
+Na Alínea 6 da Parte III, foi ativado o parâmetro
+\[
+\texttt{nonlinearCoeficient\_per\_W\_per\_km}=1.0
+\]
+mantendo
+\[
+\texttt{dispersionCoeficient}=0.
+\]
+
+No caso \textbf{sem atenuação}, as Figs.~\ref{fig:parte3_alinea6_sem_atenuacao_sinal} e \ref{fig:parte3_alinea6_sem_atenuacao_olho} mostram que, apesar da não-linearidade ativa, os diagramas de olho se mantiveram abertos e o sistema continuou a apresentar
+\[
+BER = 0.00\times10^{0}.
+\]
+
+Isto acontece porque, sem dispersão cromática, o principal efeito não linear observado é a \textit{Self-Phase Modulation} (SPM), isto é, uma rotação de fase dependente da potência instantânea do sinal. Como não há dispersão para converter essas variações de fase em distorção temporal significativa, o recetor coerente consegue ainda assim recuperar corretamente a informação.
+
+No caso \textbf{com atenuação}, apresentado nas Figs.~\ref{fig:parte3_alinea6_com_atenuacao_sinal} e \ref{fig:parte3_alinea6_com_atenuacao_olho}, o BER agravou-se para
+\[
+BER = 4.21\times10^{-1}.
+\]
+Neste caso, a degradação resulta sobretudo da combinação entre perda de potência ao longo da fibra e não-linearidade ativa nos troços iniciais, onde a potência ainda é mais elevada.
+
+Assim, quando a dispersão cromática é nula, a ativação da não-linearidade por si só não foi suficiente para degradar o sistema no caso sem atenuação, mas passou a contribuir para um desempenho muito pior quando combinada com a atenuação da fibra.
+
+\end{document}
